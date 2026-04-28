@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>RheumSprint Pro | SCE Study Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-body: #f5f7fb;
+            --surface: #ffffff;
+            --surface-elevated: #ffffff;
+            --text-primary: #1c2e3a;
+            --text-secondary: #4a5c6c;
+            --border: #e2e8f0;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            --pillar-bg: #f8fafc;
+            --accent: #2c6e9e;
+            --accent-soft: #eef2ff;
+            --accent-text: #1e4a76;
+            --tag-bg: #eef2ff;
+            --delete-btn: #e11d48;
+            --bottom-sheet-bg: #ffffff;
+        }
+
+        body.dark {
+            --bg-body: #0f172a;
+            --surface: #1e293b;
+            --surface-elevated: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #334155;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --pillar-bg: #0f172a;
+            --accent: #60a5fa;
+            --accent-soft: #1e293b;
+            --accent-text: #b9e0ff;
+            --tag-bg: #1e293b;
+            --delete-btn: #f87171;
+            --bottom-sheet-bg: #1e293b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            transition: background 0.2s, color 0.2s;
+            padding-bottom: 70px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 1.25rem 2rem;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.75rem;
+            gap: 0.75rem;
+        }
+        .logo h1 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #2c6e9e, #4f9bc2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .logo p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .theme-toggle {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* tabs desktop top + mobile bottom */
+        .tabs-desktop {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.8rem;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 12px 12px 0 0;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            background: var(--accent-soft);
+        }
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.6rem 1rem;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+        .mobile-tab {
+            flex: 1;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.6rem;
+            border-radius: 32px;
+            color: var(--text-secondary);
+        }
+        .mobile-tab.active-mobile {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        /* dashboard grid */
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .pillar-card {
+            background: var(--surface);
+            border-radius: 1.25rem;
+            padding: 1rem 1.25rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+        .pillar-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-text);
+        }
+        .pillar-content p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+        .badge {
+            display: inline-block;
+            background: var(--tag-bg);
+            border-radius: 20px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .strategy-box {
+            background: var(--surface);
+            border-radius: 1.25rem;
+            padding: 1rem 1.5rem;
+            border: 1px solid var(--border);
+        }
+        .tips-list {
+            list-style: none;
+            margin-top: 0.75rem;
+        }
+        .tips-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .add-tip {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .add-tip input {
+            flex: 1;
+            background: var(--bg-body);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.8rem;
+            border-radius: 30px;
+            color: var(--text-primary);
+        }
+        button {
+            background: var(--accent);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .del-tip {
+            background: none;
+            color: var(--delete-btn);
+            font-size: 1rem;
+            padding: 0 0.4rem;
+        }
+
+        /* abbreviation tab */
+        .abbrev-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        .search-box {
+            flex: 2;
+            min-width: 180px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .cat-btn, .more-trigger {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+        .cat-active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bottom-sheet-bg);
+            border-radius: 24px 24px 0 0;
+            padding: 1.2rem;
+            z-index: 200;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+            border-top: 1px solid var(--border);
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .bottom-sheet.open {
+            transform: translateY(0);
+        }
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 199;
+            display: none;
+        }
+        .sheet-overlay.open {
+            display: block;
+        }
+        .abbrev-table {
+            background: var(--surface);
+            border-radius: 1rem;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.8rem 0.6rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        th {
+            font-weight: 600;
+            color: var(--accent-text);
+        }
+        .add-abbrev-form {
+            background: var(--surface);
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+        .add-abbrev-form input, .add-abbrev-form select {
+            padding: 0.6rem;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            flex: 1;
+            min-width: 120px;
+            color: var(--text-primary);
+        }
+        @media (max-width: 700px) {
+            .tabs-desktop {
+                display: none;
+            }
+            .mobile-nav {
+                display: flex;
+            }
+            .app-container {
+                padding-bottom: 80px;
+            }
+            .filter-buttons .cat-btn:nth-child(n+6) {
+                display: none;
+            }
+        }
+        @media (min-width: 701px) {
+            .mobile-nav {
+                display: none;
+            }
+            .filter-buttons .cat-btn {
+                display: inline-flex;
+            }
+        }
+        .delete-abbr {
+            background: none;
+            color: var(--delete-btn);
+            font-size: 1.1rem;
+            padding: 0 0.3rem;
+        }
+        hr {
+            margin: 1rem 0;
+            border-color: var(--border);
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="logo">
+            <h1>RheumSprint Pro</h1>
+            <p>SCE clinical accelerator · pattern recognition</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle">🌙 Dark mode</button>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <div class="tabs-desktop" id="desktopTabs">
+        <button class="tab-btn active" data-tab="dashboard">📋 Dashboard & Pillars</button>
+        <button class="tab-btn" data-tab="abbrev">📚 Abbreviation Bank</button>
+    </div>
+
+    <!-- Tab Panes -->
+    <div id="dashboardPane" class="tab-pane active-pane">
+        <!-- 4 clinical pillars -->
+        <div class="pillars-grid">
+            <div class="pillar-card">
+                <h3>🧬 Pillar 1: The Host</h3>
+                <div class="pillar-content">
+                    <p><strong>Age/Sex:</strong> 62 / Female</p>
+                    <p><strong>Ethnicity:</strong> Caucasian / Asian / Afro-Caribbean (context)</p>
+                    <p><strong>Active Meds:</strong> <span class="badge">Diuretics</span> <span class="badge">Statins</span> <span class="badge">NSAID</span></p>
+                    <p><strong>Key Comorbidities:</strong> <span class="badge">CKD stage 3</span> <span class="badge">IBD</span> <span class="badge">DM type 2</span></p>
+                    <p class="tip-text">💡 "Elderly + CKD + new joint pain → consider gout, pseudogout, or PMR."</p>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <h3>🔄 Pillar 2: The Pattern</h3>
+                <div class="pillar-content">
+                    <p><strong>Symmetry:</strong> Symmetrical / Asymmetrical</p>
+                    <p><strong>Joint Size:</strong> Small (MCP/PIP) / Large (knee, ankle)</p>
+                    <p><strong>Specific sites:</strong> <span class="badge">DIP</span> <span class="badge">SIJ</span> <span class="badge">1st MTP</span> <span class="badge">Wrist</span></p>
+                    <p>🔍 <strong>Clue:</strong> DIP involvement + nail pitting → PsA; 1st MTP + tophus → gout.</p>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <h3>⏳ Pillar 3: The Time</h3>
+                <div class="pillar-content">
+                    <p><strong>Onset:</strong> Acute (<24h) / Subacute / Insidious</p>
+                    <p><strong>Morning stiffness:</strong> EMS > 60 min → inflammatory arthritis</p>
+                    <p><strong>Diurnal variation:</strong> Improves with activity (mechanical) vs. prolonged stiffness (inflammatory).</p>
+                    <p>📌 <em>“EMS = early morning stiffness lasting >1h highly suggests RA/PMR.”</em></p>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <h3>🌬️ Pillar 4: The Systemic</h3>
+                <div class="pillar-content">
+                    <p><strong>Internal organs:</strong> ILD, Renal (LN), Serositis</p>
+                    <p><strong>Skin/Eyes:</strong> Malar rash, Gottron, Uveitis, Sclerodactyly, Raynaud's</p>
+                    <p><strong>Key flags:</strong> <span class="badge">Uveitis</span> <span class="badge">ILD</span> <span class="badge">Vasculitic rash</span></p>
+                    <p>🎯 <strong>Associations:</strong> Uveitis + back pain → axSpA; Malar + proteinuria → SLE nephritis.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- study strategy + custom tips -->
+        <div class="strategy-box">
+            <h3>📖 Study Strategy & Aha! Moments</h3>
+            <ul class="tips-list" id="tipsList">
+                <li>💡 “Polyarthritis + DIP + dactylitis → PsA, check nails and enthesitis.” <button class="del-tip" data-tip="0">🗑️</button></li>
+                <li>💡 “Older patient with shoulder/hip girdle pain + high ESR → think PMR before GCA.” <button class="del-tip" data-tip="1">🗑️</button></li>
+                <li>💡 “Sicca + arthritis + ANA positive → Sjögren’s overlap or SLE.” <button class="del-tip" data-tip="2">🗑️</button></li>
+            </ul>
+            <div class="add-tip">
+                <input type="text" id="newTipInput" placeholder="Write your 'Aha!' or tip...">
+                <button id="addTipBtn">+ Add tip</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="abbrevPane" class="tab-pane">
+        <div class="abbrev-controls">
+            <div class="search-box">
+                <input type="text" id="searchAbbr" placeholder="🔍 Search abbreviation or meaning ...">
+            </div>
+            <div class="filter-buttons" id="filterButtonsContainer">
+                <!-- dynamic category buttons from dataset + more dropdown for desktop -->
+            </div>
+        </div>
+
+        <div class="abbrev-table">
+            <table id="abbrevTable">
+                <thead>
+                    <tr><th>Category</th><th>Abbreviation</th><th>Meaning</th><th style="width:40px"></th></tr>
+                </thead>
+                <tbody id="abbrevTbody"></tbody>
+            </table>
+        </div>
+
+        <!-- add custom abbrev -->
+        <div class="add-abbrev-form">
+            <input type="text" id="newAbbr" placeholder="Abbr, e.g., DIP">
+            <input type="text" id="newMeaning" placeholder="Meaning">
+            <select id="newCategorySelect"></select>
+            <button id="addAbbrBtn">➕ Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- mobile bottom nav -->
+<div class="mobile-nav">
+    <button class="mobile-tab active-mobile" data-mobile="dashboard">📋 Dashboard</button>
+    <button class="mobile-tab" data-mobile="abbrev">📚 Abbrev.</button>
+</div>
+
+<!-- bottom sheet for more categories (mobile) -->
+<div class="sheet-overlay" id="sheetOverlay"></div>
+<div class="bottom-sheet" id="bottomSheet">
+    <h4>Select Category</h4>
+    <div id="sheetCategoriesList" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;"></div>
+    <button id="closeSheetBtn" style="margin-top: 1rem; background: var(--text-secondary);">Close</button>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 1. MASTER ABBREVIATIONS BUILT FROM EXCEL DATA (expanded inline)
+    // --------------------------------------------------------------
+    const rawEntries = [
+        // Anatomy & Topography
+        ["Anatomy & Topography","DIP","Distal Interphalangeal"],["Anatomy & Topography","PIP","Proximal Interphalangeal"],["Anatomy & Topography","MCP","Metacarpophalangeal"],["Anatomy & Topography","MTP","Metatarsophalangeal"],["Anatomy & Topography","SIJ","Sacroiliac Joint"],["Anatomy & Topography","Ax","Axial"],["Anatomy & Topography","Periph","Peripheral"],["Anatomy & Topography","Sym","Symmetrical"],["Anatomy & Topography","Asym","Asymmetrical"],["Anatomy & Topography","Lg","Large"],["Anatomy & Topography","Sm","Small"],["Anatomy & Topography","C-Spine","Cervical Spine"],["Anatomy & Topography","T-Spine","Thoracic Spine"],["Anatomy & Topography","L-Spine","Lumbar Spine"],["Anatomy & Topography","IP","Interphalangeal"],["Anatomy & Topography","TMJ","Temporomandibular Joint"],["Anatomy & Topography","ACJ","Acromioclavicular Joint"],["Anatomy & Topography","SCJ","Sternoclavicular Joint"],["Anatomy & Topography","Enthe","Enthesis"],["Anatomy & Topography","Synov","Synovium"],
+        // Clinical Presentations & Patterns
+        ["Clinical Presentations & Patterns","EMS","Early Morning Stiffness"],["Clinical Presentations & Patterns","INF","Inflammatory"],["Clinical Presentations & Patterns","MECH","Mechanical"],["Clinical Presentations & Patterns","SOB","Shortness of Breath"],["Clinical Presentations & Patterns","Photosens","Photosensitivity"],["Clinical Presentations & Patterns","Rayn","Raynaud's Phenomenon"],["Clinical Presentations & Patterns","Sicca","Dry eyes/mouth"],["Clinical Presentations & Patterns","Malar","Malar Rash"],["Clinical Presentations & Patterns","Pleur","Pleurisy"],["Clinical Presentations & Patterns","Dact","Dactylitis"],["Clinical Presentations & Patterns","Scler","Sclerodactyly"],["Clinical Presentations & Patterns","Alopec","Alopecia"],["Clinical Presentations & Patterns","Telang","Telangiectasia"],["Clinical Presentations & Patterns","Gottr","Gottron Papules"],["Clinical Presentations & Patterns","MecH","Mechanic's Hands"],["Clinical Presentations & Patterns","Uve","Uveitis"],["Clinical Presentations & Patterns","Xero","Xerostomia"],["Clinical Presentations & Patterns","Vascu","Vasculitic Rash"],["Clinical Presentations & Patterns","Tophi","Tophaceous Deposits"],["Clinical Presentations & Patterns","Syno","Synovitis"],
+        // Core Diseases (selected)
+        ["Core Disease Classifications","RA","Rheumatoid Arthritis"],["Core Disease Classifications","SLE","Systemic Lupus Erythematosus"],["Core Disease Classifications","PsA","Psoriatic Arthritis"],["Core Disease Classifications","AS","Ankylosing Spondylitis"],["Core Disease Classifications","axSpA","Axial Spondyloarthritis"],["Core Disease Classifications","SSc","Systemic Sclerosis"],["Core Disease Classifications","GCA","Giant Cell Arteritis"],["Core Disease Classifications","PMR","Polymyalgia Rheumatica"],["Core Disease Classifications","GPA","Granulomatosis with Polyangiitis"],["Core Disease Classifications","SjS","Sjögren’s Syndrome"],["Core Disease Classifications","MCTD","Mixed Connective Tissue Disease"],["Core Disease Classifications","OA","Osteoarthritis"],["Core Disease Classifications","JIA","Juvenile Idiopathic Arthritis"],
+        // Serology & Immunology
+        ["Serology & Immunology","RF","Rheumatoid Factor"],["Serology & Immunology","CCP","Anti-CCP Antibody"],["Serology & Immunology","ANA","Antinuclear Antibody"],["Serology & Immunology","dsDNA","Anti-dsDNA"],["Serology & Immunology","ENA","Extractable Nuclear Antigen"],["Serology & Immunology","Ro","Anti-SSA/Ro"],["Serology & Immunology","La","Anti-SSB/La"],["Serology & Immunology","Sm","Anti-Smith"],["Serology & Immunology","RNP","Anti-U1 RNP"],["Serology & Immunology","Scl70","Anti-Topoisomerase I"],["Serology & Immunology","ANCA","Anti-Neutrophil Cytoplasmic Ab"],["Serology & Immunology","cANCA","Cytoplasmic ANCA"],["Serology & Immunology","pANCA","Perinuclear ANCA"],
+        // Pharmacopoeia
+        ["Pharmacopoeia (Therapeutics)","MTX","Methotrexate"],["Pharmacopoeia (Therapeutics)","SSZ","Sulfasalazine"],["Pharmacopoeia (Therapeutics)","HCQ","Hydroxychloroquine"],["Pharmacopoeia (Therapeutics)","LEF","Leflunomide"],["Pharmacopoeia (Therapeutics)","TNFi","TNF Inhibitor"],["Pharmacopoeia (Therapeutics)","RTX","Rituximab"],["Pharmacopoeia (Therapeutics)","JAKi","JAK Inhibitor"],
+        // Extra-articular
+        ["Extra-articular & Multi-system Involvement","ILD","Interstitial Lung Disease"],["Extra-articular & Multi-system Involvement","PAH","Pulmonary Arterial Hypertension"],["Extra-articular & Multi-system Involvement","LN","Lupus Nephritis"],["Extra-articular & Multi-system Involvement","CVD","Cardiovascular Disease"],["Extra-articular & Multi-system Involvement","OP","Osteoporosis"],
+        // Management/Exam & scores
+        ["Metrics, Scores & Guidelines","DAS28","Disease Activity Score 28"],["Metrics, Scores & Guidelines","BASDAI","Bath Ankylosing Spondylitis DA Index"],["Metrics, Scores & Guidelines","SLEDAI","SLE Disease Activity Index"],["Management & Clinical Decision Making","MDT","Multidisciplinary Team"],["Management & Clinical Decision Making","Dx","Diagnosis"],["Management & Clinical Decision Making","Rx","Treatment"],["Case History & Physical Exam","GALS","Gait, Arms, Legs, Spine"],["General Abbreviations & Logical Connectors","b/l","Bilateral"],["General Abbreviations & Logical Connectors","c","With (cum)"]
+    ];
+    
+    let abbreviations = [];
+    let currentFilterCategory = "All";
+    let searchTerm = "";
+    let nextId = 300;
+
+    function loadInitialData() {
+        rawEntries.forEach(entry => {
+            abbreviations.push({ id: nextId++, category: entry[0], code: entry[1], meaning: entry[2] });
+        });
+        // add some extra for completeness
+    }
+    loadInitialData();
+
+    // category extraction
+    function getAllCategories() {
+        let cats = new Set(abbreviations.map(a => a.category));
+        return Array.from(cats).sort();
+    }
+
+    function renderFilterButtons() {
+        let cats = getAllCategories();
+        const container = document.getElementById("filterButtonsContainer");
+        if (!container) return;
+        const allButtons = ['All', ...cats];
+        container.innerHTML = '';
+        allButtons.forEach((cat, idx) => {
+            if (idx < 6 || cat === 'All') {
+                const btn = document.createElement('button');
+                btn.className = `cat-btn ${currentFilterCategory === cat ? 'cat-active' : ''}`;
+                btn.textContent = cat;
+                btn.addEventListener('click', () => setCategory(cat));
+                container.appendChild(btn);
+            }
+        });
+        // "More..." dropdown for desktop if needed
+        if (cats.length > 5) {
+            const moreBtn = document.createElement('button');
+            moreBtn.className = 'cat-btn more-trigger';
+            moreBtn.textContent = 'More ⋯';
+            moreBtn.addEventListener('click', () => {
+                if (window.innerWidth <= 700) openBottomSheet();
+                else {
+                    // desktop popup style: simple alert? but we can also create a native select but use simple dialog
+                    let remaining = cats.filter(c => c !== 'All');
+                    let selection = prompt("Type category name: \n" + remaining.join(", "));
+                    if (selection && cats.includes(selection)) setCategory(selection);
+                }
+            });
+            container.appendChild(moreBtn);
+        }
+        updateSheetCategories(cats);
+    }
+
+    function updateSheetCategories(cats) {
+        const sheetDiv = document.getElementById("sheetCategoriesList");
+        if (!sheetDiv) return;
+        sheetDiv.innerHTML = '';
+        cats.forEach(cat => {
+            let btn = document.createElement('button');
+            btn.textContent = cat;
+            btn.className = 'cat-btn';
+            btn.style.margin = '0.25rem';
+            btn.addEventListener('click', () => {
+                setCategory(cat);
+                closeBottomSheet();
+            });
+            sheetDiv.appendChild(btn);
+        });
+    }
+
+    function setCategory(cat) {
+        currentFilterCategory = cat;
+        renderFilterButtons();
+        renderAbbrevTable();
+        closeBottomSheet();
+    }
+
+    function renderAbbrevTable() {
+        const tbody = document.getElementById("abbrevTbody");
+        if (!tbody) return;
+        let filtered = abbreviations.filter(ab => {
+            const matchCat = currentFilterCategory === 'All' || ab.category === currentFilterCategory;
+            const matchSearch = ab.code.toLowerCase().includes(searchTerm.toLowerCase()) || ab.meaning.toLowerCase().includes(searchTerm.toLowerCase());
+            return matchCat && matchSearch;
+        });
+        tbody.innerHTML = '';
+        filtered.forEach(ab => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = ab.category;
+            row.insertCell(1).innerText = ab.code;
+            row.insertCell(2).innerText = ab.meaning;
+            const delCell = row.insertCell(3);
+            const delBtn = document.createElement('button');
+            delBtn.innerText = '🗑️';
+            delBtn.className = 'delete-abbr';
+            delBtn.onclick = () => {
+                abbreviations = abbreviations.filter(a => a.id !== ab.id);
+                renderAbbrevTable();
+                renderFilterButtons();
+            };
+            delCell.appendChild(delBtn);
+        });
+    }
+
+    function addCustomAbbreviation() {
+        const codeInput = document.getElementById("newAbbr");
+        const meaningInput = document.getElementById("newMeaning");
+        const catSelect = document.getElementById("newCategorySelect");
+        if (!codeInput.value.trim() || !meaningInput.value.trim()) return;
+        const newAbbr = {
+            id: nextId++,
+            category: catSelect.value,
+            code: codeInput.value.trim().toUpperCase(),
+            meaning: meaningInput.value.trim()
+        };
+        abbreviations.push(newAbbr);
+        codeInput.value = '';
+        meaningInput.value = '';
+        renderFilterButtons();
+        renderAbbrevTable();
+    }
+
+    function populateCategorySelect() {
+        const select = document.getElementById("newCategorySelect");
+        if (!select) return;
+        let cats = getAllCategories();
+        select.innerHTML = '';
+        cats.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.innerText = c;
+            select.appendChild(opt);
+        });
+        // add custom category option (user can type in select on new category? we provide an extra option)
+        const extra = document.createElement('option');
+        extra.value = "Custom";
+        extra.innerText = "➕ Custom...";
+        select.appendChild(extra);
+        select.addEventListener('change', function() {
+            if (select.value === "Custom") {
+                let newCat = prompt("Enter new category name:");
+                if (newCat && newCat.trim()) {
+                    if (!getAllCategories().includes(newCat.trim())) {
+                        const option = document.createElement('option');
+                        option.value = newCat.trim();
+                        option.innerText = newCat.trim();
+                        select.insertBefore(option, select.lastChild);
+                        select.value = newCat.trim();
+                    } else select.value = newCat.trim();
+                } else select.value = getAllCategories()[0];
+            }
+        });
+    }
+
+    // bottom sheet logic
+    function openBottomSheet() {
+        document.getElementById("bottomSheet").classList.add("open");
+        document.getElementById("sheetOverlay").classList.add("open");
+    }
+    function closeBottomSheet() {
+        document.getElementById("bottomSheet").classList.remove("open");
+        document.getElementById("sheetOverlay").classList.remove("open");
+    }
+    
+    // Tab switching + mobile
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active-pane'));
+        document.getElementById(tabId + 'Pane').classList.add('active-pane');
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.mobile-tab').forEach(btn => btn.classList.remove('active-mobile'));
+        if (tabId === 'dashboard') {
+            const dashBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
+            if(dashBtn) dashBtn.classList.add('active');
+            document.querySelector('.mobile-tab[data-mobile="dashboard"]')?.classList.add('active-mobile');
+        } else {
+            const abBtn = document.querySelector('.tab-btn[data-tab="abbrev"]');
+            if(abBtn) abBtn.classList.add('active');
+            document.querySelector('.mobile-tab[data-mobile="abbrev"]')?.classList.add('active-mobile');
+            renderAbbrevTable();
+            renderFilterButtons();
+            populateCategorySelect();
+        }
+    }
+
+    // Study tips (customizable)
+    function refreshTipsUI() {
+        // tips are stored in localStorage for persistence
+        let stored = localStorage.getItem("rheumTips");
+        let tips = stored ? JSON.parse(stored) : ["Polyarthritis + DIP + dactylitis → PsA, check nails and enthesitis.", "Older patient with shoulder/hip girdle pain + high ESR → think PMR before GCA.", "Sicca + arthritis + ANA positive → Sjögren’s overlap or SLE."];
+        const tipsList = document.getElementById("tipsList");
+        if(tipsList) {
+            tipsList.innerHTML = '';
+            tips.forEach((tip, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `💡 ${tip} <button class="del-tip" data-tip="${idx}">🗑️</button>`;
+                tipsList.appendChild(li);
+            });
+            document.querySelectorAll('.del-tip').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let index = parseInt(btn.getAttribute('data-tip'));
+                    let newTips = JSON.parse(localStorage.getItem("rheumTips") || JSON.stringify(tips));
+                    newTips.splice(index,1);
+                    localStorage.setItem("rheumTips", JSON.stringify(newTips));
+                    refreshTipsUI();
+                });
+            });
+        }
+        const addBtn = document.getElementById("addTipBtn");
+        if(addBtn) addBtn.onclick = () => {
+            let inp = document.getElementById("newTipInput");
+            if(inp.value.trim()) {
+                let current = localStorage.getItem("rheumTips") ? JSON.parse(localStorage.getItem("rheumTips")) : tips;
+                current.push(inp.value.trim());
+                localStorage.setItem("rheumTips", JSON.stringify(current));
+                inp.value = '';
+                refreshTipsUI();
+            }
+        };
+    }
+
+    // Theme
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click",()=>{
+        document.body.classList.toggle("dark");
+        localStorage.setItem("rheumTheme", document.body.classList.contains("dark") ? "dark" : "light");
+    });
+    if(localStorage.getItem("rheumTheme") === "dark") document.body.classList.add("dark");
+
+    // Event binding
+    document.getElementById("searchAbbr")?.addEventListener("input", (e) => { searchTerm = e.target.value; renderAbbrevTable(); });
+    document.getElementById("addAbbrBtn")?.addEventListener("click", addCustomAbbreviation);
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click",()=> switchTab(btn.dataset.tab)));
+    document.querySelectorAll(".mobile-tab").forEach(btn => btn.addEventListener("click",()=> switchTab(btn.dataset.mobile)));
+    document.getElementById("closeSheetBtn")?.addEventListener("click", closeBottomSheet);
+    document.getElementById("sheetOverlay")?.addEventListener("click", closeBottomSheet);
+    
+    window.addEventListener("resize",()=>{ renderFilterButtons(); });
+    refreshTipsUI();
+    switchTab('dashboard');
+    renderFilterButtons();
+    populateCategorySelect();
+    renderAbbrevTable();
+</script>
+</body>
+</html>
